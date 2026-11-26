@@ -1,23 +1,25 @@
 [Español](README.md) · **English** · [Portfolio case study](https://cristobal-nanjari.vercel.app/en/projects/mavepos)
 
-# MavePOS — 100% Offline Windows POS & Multi-Store ERP Suite (Showcase)
+# MavePOS — Offline-First Windows POS & Multi-Store ERP Suite (Showcase)
 
-**MavePOS** is a commercial **Windows** desktop application engineered to run **100% offline** with transactional SQLite (WAL mode), a write-through RAM catalog cache scaling to 50,000 products, hybrid thermal printing, hardware-bound offline licensing, and a lazy-loaded multi-store ERP suite synchronized via Google Drive Desktop.
+**MavePOS** is a commercial **Windows** desktop application engineered to operate locally without internet connectivity (transactional SQLite in WAL mode and a write-through RAM catalog cache scaling to 50,000 products), featuring hybrid thermal printing, hardware-bound offline licensing, and a lazy-loaded multi-store ERP suite with deferred synchronization via Google Drive Desktop.
 
-> **Proprietary software notice:** MavePOS is a **closed-source** commercial product (*All Rights Reserved*). This repository serves exclusively as a **technical and product showcase** (architecture, design decisions, benchmarks, test coverage, and real UI captures); source code and installers are private.
+Proprietary **closed-source** commercial software ([`LICENSE`](LICENSE)): this repository serves exclusively as a **technical and product showcase** (architecture, design decisions, benchmarks, automated test results, and real UI captures); source code and installers are private.
+
+**Role & responsibilities:** end-to-end solo engineering — retail requirements discovery, process and data architecture, POS/ERP module implementation, commercial hardware integration, branch deployment, and continuous evolution (`v1.0.0` → `v1.0.16`).
 
 ---
 
-## Verified Production & Engineering Metrics (`v1.0.16`)
+## Key Metrics & Scope (`v1.0.16` · snapshot `2026-11-26`)
 
-| Dimension | Verified evidence |
+| Dimension | Scope & source |
 | :--- | :--- |
-| **Live retail operation** | Deployed across **2 retail branches** (~5,500 SKUs and **1,200+ monthly sales** per store · 1,276 tx/mo measured under Monday–Saturday operation) |
-| **Cloud infrastructure cost** | **$0 / month** (100% local on Windows + multi-store sync over existing Google Drive Desktop) |
-| **Performance up to 50,000 SKUs** | **8.3 – 8.5 ms p95** typing latency in Catalog (F2) and Quick Search (F10) · **0 long tasks** (> 50 ms) |
-| **Automated test suite** | **1,118 / 1,118 passing tests** across **99 suites** (Vitest under the real Electron binary + real `better-sqlite3`) |
+| **Commercial operation** *(author-reported)* | Deployed across **2 retail branches** (~5,500 SKUs per store); **one branch records 1,200+ monthly sales** (1,276 sales measured in one month of Monday–Saturday operation) |
+| **Deployment & sync** *(current architecture)* | Local POS operates without internet; no custom backend server or additional cloud infrastructure fees in the current deployment (deferred multi-branch sync via Google Drive Desktop when connectivity is available) |
+| **Benchmarks up to 50,000 SKUs** *(measured in Electron harness)* | **8.5 ms p95** typing latency in Catalog (F2) and **8.3 ms p95** in Quick Search (F10) using a DOM/frame interaction proxy · **0 long tasks** (> 50 ms) *(other scenarios detailed in [`docs/benchmarks-and-qa.md`](docs/benchmarks-and-qa.md))* |
+| **Automated test results** *(documented in `v1.0.16`)* | **1,118 / 1,118 passing tests** across **99 suites** (Vitest under the real Electron binary + real `better-sqlite3`; pass rate, not line/branch coverage) |
 | **Persistence & schema evolution** | SQLite 3 (WAL + Foreign Keys ON) · **27 incremental migrations** · rotating online backups via `db.backup()` |
-| **Accessibility & UI stability** | **390 / 390** WCAG AA audit across 768p / 900p / 1080p (Light & Dark) · **0 layout shift** |
+| **Automated UI audit** *(tested resolutions & themes)* | **390 / 390 passing states** in automated WCAG AA contrast, focus, and geometric stability checks (768p / 900p / 1080p, Light & Dark) |
 
 ---
 
@@ -37,7 +39,7 @@
 
 ## System Modules
 
-### Core POS (Base edition — 100% offline)
+### Core POS (Base edition — local offline operation)
 - **Sales (F1) & Quick Search (F10):** permanent USB HID barcode autofocus, concurrent SQLite-persisted pending tickets (`standby`), cash/card/transfer/mixed checkout, globally unique sequential receipts (`folio`), and 30-day product exchanges.
 - **Products (F2):** `simple | variable | variation` hierarchy with smart grouping/ungrouping and cascading updates, N:M suppliers, in-RAM search engine (`%` AND fragments + leading-zero tolerance), and Excel (`.xlsx`) import/export.
 - **Inventory (F3):** relative and absolute count adjustments with customizable keyboard reason shortcuts, low-stock alerts, daily movement reports, and an immutable chronological Kardex.
@@ -46,7 +48,7 @@
 
 ### Modular ERP Suite (Lazy-loaded runtime)
 - **Customers & Accounts Receivable:** Chilean RUT validation (Modulo 11), credit limits, credit sales at checkout (without distorting expected drawer cash), atomic cash payments into the active shift, and auditable credit reversals with store-credit balances.
-- **Warehouse & Multi-Store Logistics:** Complex vs. Simple Warehouse roles (including *Pure Warehouse* mode without checkout), atomic JSON snapshot sync via Google Drive Desktop, **Smart Distribution** based on pack size and min stock, **Transfer Desk** with an F3 allocation ledger and durable partial dispatch without double deduction, separate **Unlisted Extras** tracking, audited **Inbox** physical reception, and **Consolidated Catalog** with live batch homologation (`patch_batch_*.json`).
+- **Warehouse & Multi-Store Logistics:** Complex vs. Simple Warehouse roles (including *Pure Warehouse* mode without checkout), deferred atomic JSON snapshot sync via Google Drive Desktop, **Smart Distribution** based on pack size and min stock, **Transfer Desk** with an F3 allocation ledger and durable partial dispatch without double deduction, separate **Unlisted Extras** tracking, audited **Inbox** physical reception, and **Consolidated Catalog** with live batch homologation (`patch_batch_*.json`).
 
 ---
 
@@ -82,10 +84,10 @@ Deep-dive engineering guides are organized under [`docs/`](docs/) *(written in S
 
 | Document | Contents |
 | :--- | :--- |
-| **[`docs/architecture.md`](docs/architecture.md)** | Electron process isolation, write-through RAM cache, conceptual domain model, hybrid printing, and offline multi-store sync flow |
+| **[`docs/architecture.md`](docs/architecture.md)** | Electron process isolation, write-through RAM cache, conceptual domain model, hybrid printing, and deferred multi-store sync flow |
 | **[`docs/adrs-summary.md`](docs/adrs-summary.md)** | Sanitized summary of key Architectural Decision Records (Context → Decision → Trade-off) |
-| **[`docs/benchmarks-and-qa.md`](docs/benchmarks-and-qa.md)** | Electron benchmark harness methodology, Before/After tables (10k–50k SKUs), 390/390 WCAG AA audit, and 1,118-test breakdown |
-| **[`docs/design-system.md`](docs/design-system.md)** | Deep Slate UI system, 4 orthogonal accents, 14px typographic floor, `tabular-nums`, Zero Layout Shift, and keyboard ergonomics |
+| **[`docs/benchmarks-and-qa.md`](docs/benchmarks-and-qa.md)** | Electron benchmark harness methodology, Before/After tables (10k–50k SKUs), automated UI audit, and 1,118-test breakdown |
+| **[`docs/design-system.md`](docs/design-system.md)** | Deep Slate UI system, 4 orthogonal accents, 14px typographic floor, `tabular-nums`, dimensional stability, and keyboard ergonomics |
 | **[`docs/gallery.md`](docs/gallery.md)** | Complete annotated walkthrough of all 14 real screenshots (Light & Dark modes) |
 
 ---

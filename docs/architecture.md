@@ -2,7 +2,7 @@
 
 # Arquitectura de Software — MavePOS
 
-MavePOS está diseñado como una aplicación de escritorio Windows **100% offline-first** que prioriza la velocidad de caja, la integridad transaccional local y el aislamiento modular entre la edición base POS y la suite ERP multi-sucursal.
+MavePOS está diseñado como una aplicación de escritorio Windows **offline-first** que opera localmente sin conexión a internet, priorizando la velocidad de caja, la integridad transaccional y el aislamiento modular entre la edición base POS y la suite ERP multi-sucursal.
 
 ![Diagrama de arquitectura general de MavePOS](../assets/diagrams/arquitectura-general.png)
 
@@ -82,7 +82,7 @@ El núcleo POS y la suite ERP conviven en un único repositorio con aislamiento 
 
 ![Diagrama de flujo ERP multi-tienda offline](../assets/diagrams/flujo-erp-multitienda.png)
 
-Para operar cadenas pequeñas y bodegas centrales con **$0/mes en infraestructura cloud**, el módulo ERP intercambia paquetes JSON atómicos sobre una carpeta compartida de **Google Drive Desktop** (detrás de una interfaz `SyncStorageProvider` preparada para futuros conectores API):
+Para operar cadenas pequeñas y bodegas centrales **sin servidor backend propio ni costo adicional de infraestructura cloud**, el módulo ERP intercambia paquetes JSON atómicos de forma diferida sobre una carpeta compartida de **Google Drive Desktop** cuando hay conectividad (detrás de una interfaz `SyncStorageProvider` preparada para futuros conectores API):
 
 1. **`stock_{STORE}.json`:** *snapshots* periódicos de inventario y metadatos de solo lectura remota (nunca sobreescriben el stock local automáticamente).
 2. **`transfer_{FOLIO}.json`:** guías numeradas de traslado con ciclo de estados (`draft` → `in_transit` → `received` / `received_with_diff` → `canceled`), soporte de despacho parcial, libro de consumo F3 multi-día y seguimiento separado de **Extras sin guía**.

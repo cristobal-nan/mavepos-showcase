@@ -45,7 +45,7 @@ La batería corre bajo **Vitest** sobre el binario real de Electron (`ELECTRON_R
 | **Catálogo (F2)** — Input p95 (24 escenarios, 960 eventos) | `22,3 ms` · 35 *long tasks* (máx. `106 ms`) | **`8,5 ms`** · **0 *long tasks*** (máx. `14,2 ms`) | Eliminación total de pausas > 50 ms |
 | **Buscador Rápido (F10)** — Input p95 (960 eventos) | `14,1 ms` · 14 *long tasks* (máx. `67 ms`) | **`8,3 ms`** · **0 *long tasks*** (máx. `13,9 ms`) | ~23 filas DOM para 2.100 filas lógicas |
 | **Repartos Inteligentes (Bodega)** — Escritura p95 | `57,1 – 124,4 ms` (*long task* `106 ms`) | **`11,2 – 12,1 ms`** · **0 *long tasks*** | Pre-indexación + ventana de filas fija |
-| **Mesa de Transferencias** — Escritura p95 | `96,9 – 282,2 ms` (*long task* `319 ms`) | **`14,1 – 14,4 ms`** · **0 *long tasks*** | **> 90%** de reducción en latencia |
+| **Mesa de Transferencias** — Escritura p95 | `96,9 – 282,2 ms` (*long task* `319 ms`) | **`14,1 – 14,4 ms`** · **0 *long tasks*** | **85–95%** de reducción según escenario |
 | **Catálogo Consolidado (50k)** — Escritura p95 | `150,0 – 163,8 ms` (*long task* `165 ms`) | **`31,1 – 37,3 ms`** · **0 *long tasks*** | Fluidez sostenida con 50.000 SKU |
 | **Historial Documental** (1.000 guías, cadencia 140 ms) | 1.000 filas DOM · `352,7 ms` p95 (pausa `371 ms`) | 21 filas DOM · **`19,0 ms` p95** · **0 *long tasks*** | Apertura de 1.000 guías: `307,4 ms → 31,5 ms` |
 | **Selector de Equivalentes (50k)** | `1.770,5 / 1.728,5 ms` (pausa `1.761 ms`) | **`55,3 / 51,7 ms`** (pausa máx. `50 ms`) | **~32× más rápido** (caché de ranking + corte a 50) |
